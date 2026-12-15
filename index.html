@@ -73,9 +73,9 @@ body{background:#fff}
   </header>
   <div class="wrap">
     <div class="dbar">
-      <button class="gray" id="dprev">◀️</button>
+      <button class="gray" id="dprev">◀</button>
       <input type="date" id="dayinput">
-      <button class="gray" id="dnext">▶️</button>
+      <button class="gray" id="dnext">▶</button>
       <button id="dtoday" data-t="today"></button>
     </div>
     <div class="bar"><input id="q" data-ph="search"><select id="sf" style="width:140px"></select></div>
@@ -152,7 +152,7 @@ sq:{appName:"Rezervimet",email:"Email",password:"Fjalëkalimi",login:"Hyr",
  count:"Rezervime",income:"Të ardhura",receipt:"Faturë",thanks:"Faleminderit!",dt:"Data dhe ora",
  conflict:"Ky berber ka tashmë një rezervim në këtë orë. Ta ruaj prapë?",
  st:{booked:"Rezervuar",arrived:"Ka ardhur",done:"Përfunduar",cancel:"Anuluar",noshow:"Nuk erdhi"},
- wa:(n,s,d,tm,shop)=>Përshëndetje ${n}, ju kujtojmë rezervimin tuaj te ${shop}: ${d} në orën ${tm}${s?" ("+s+")":""}.},
+ wa:(n,s,d,tm,shop)=>`Përshëndetje ${n}, ju kujtojmë rezervimin tuaj te ${shop}: ${d} në orën ${tm}${s?" ("+s+")":""}.`},
 mk:{appName:"Термини",email:"Е-пошта",password:"Лозинка",login:"Најава",
  loginErr:"Погрешна е-пошта или лозинка.",cfgEmpty:"firebaseConfig е празен. Залепи ги податоците од Firebase на врвот на кодот.",
  new:"+ Ново",logout:"Одјава",search:"Барај: име, телефон",allStatus:"Сите статуси",
@@ -164,7 +164,7 @@ mk:{appName:"Термини",email:"Е-пошта",password:"Лозинка",log
  count:"Термини",income:"Приход",receipt:"Сметка",thanks:"Благодариме!",dt:"Датум и час",
  conflict:"Овој бербер веќе има термин во тоа време. Да зачувам сепак?",
  st:{booked:"Закажан",arrived:"Пристигнал",done:"Завршен",cancel:"Откажан",noshow:"Не се појави"},
- wa:(n,s,d,tm,shop)=>Здраво ${n}, ве потсетуваме на вашиот термин кај ${shop}: ${d} во ${tm}${s?" ("+s+")":""}.},
+ wa:(n,s,d,tm,shop)=>`Здраво ${n}, ве потсетуваме на вашиот термин кај ${shop}: ${d} во ${tm}${s?" ("+s+")":""}.`},
 en:{appName:"Appointments",email:"Email",password:"Password",login:"Log in",
  loginErr:"Wrong email or password.",cfgEmpty:"firebaseConfig is empty. Paste your Firebase details at the top of the code.",
  new:"+ New",logout:"Log out",search:"Search: name, phone",allStatus:"All statuses",
@@ -176,7 +176,7 @@ en:{appName:"Appointments",email:"Email",password:"Password",login:"Log in",
  count:"Appointments",income:"Income",receipt:"Receipt",thanks:"Thank you!",dt:"Date and time",
  conflict:"This barber already has an appointment at that time. Save anyway?",
  st:{booked:"Booked",arrived:"Arrived",done:"Done",cancel:"Cancelled",noshow:"No-show"},
- wa:(n,s,d,tm,shop)=>Hello ${n}, a reminder of your appointment at ${shop}: ${d} at ${tm}${s?" ("+s+")":""}.}
+ wa:(n,s,d,tm,shop)=>`Hello ${n}, a reminder of your appointment at ${shop}: ${d} at ${tm}${s?" ("+s+")":""}.`}
 };
 const LANGS = {sq:"Shqip", mk:"Македонски", en:"English"};
 const CODES = ["booked","arrived","done","cancel","noshow"];
@@ -188,10 +188,10 @@ const t = k => T[lang][k] ?? T.en[k];
 const stl = c => T[lang].st[c] || c;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
-const ymd = d => ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())};
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fd = s => s ? s.split("-").reverse().join(".") : "";
 const svcName = id => { const s = SERVICES.find(x => x.id === id); return s ? (s[lang] || s.en) : (id || ""); };
-const money = v => (v === "" || v == null) ? "" : ${v} ${CURRENCY}.trim();
+const money = v => (v === "" || v == null) ? "" : `${v} ${CURRENCY}`.trim();
 
 let db, auth, all = [], cur = null;
 $("#dayinput").value = ymd(new Date());
@@ -201,18 +201,18 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = t(e.dataset.ph));
   document.querySelectorAll("select.lang").forEach(s => {
-    s.innerHTML = Object.entries(LANGS).map(([k, v]) => <option value="${k}">${v}</option>).join("");
+    s.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
     s.value = lang;
   });
   const kSt = $("#f_status").value, kSf = $("#sf").value, kSv = $("#f_service").value, kBr = $("#f_barber").value;
-  $("#f_status").innerHTML = CODES.map(c => <option value="${c}">${stl(c)}</option>).join("");
-  $("#sf").innerHTML = <option value="">${t("allStatus")}</option> + CODES.map(c => <option value="${c}">${stl(c)}</option>).join("");
-  $("#f_service").innerHTML = <option value="">—</option> + SERVICES.map(s => <option value="${s.id}">${esc(s[lang] || s.en)}</option>).join("");
-  $("#f_barber").innerHTML = <option value="">—</option> + BARBERS.map(b => <option>${esc(b)}</option>).join("");
+  $("#f_status").innerHTML = CODES.map(c => `<option value="${c}">${stl(c)}</option>`).join("");
+  $("#sf").innerHTML = `<option value="">${t("allStatus")}</option>` + CODES.map(c => `<option value="${c}">${stl(c)}</option>`).join("");
+  $("#f_service").innerHTML = `<option value="">—</option>` + SERVICES.map(s => `<option value="${s.id}">${esc(s[lang] || s.en)}</option>`).join("");
+  $("#f_barber").innerHTML = `<option value="">—</option>` + BARBERS.map(b => `<option>${esc(b)}</option>`).join("");
   $("#barberWrap").hidden = !BARBERS.length;
   $("#f_status").value = kSt || CODES[0]; $("#sf").value = kSf; $("#f_service").value = kSv; $("#f_barber").value = kBr;
   if (LOGO) {
-    $("#title").innerHTML = <img class="logo" src="${esc(LOGO)}" alt="${esc(SHOP_NAME)}">;
+    $("#title").innerHTML = `<img class="logo" src="${esc(LOGO)}" alt="${esc(SHOP_NAME)}">`;
     $("#llogo").src = LOGO; $("#llogo").hidden = false;
   } else {
     $("#title").textContent = SHOP_NAME || t("appName");
@@ -253,7 +253,7 @@ function render() {
   const dayRows = all.filter(r => r.date === day);
   const active = dayRows.filter(r => r.status !== "cancel" && r.status !== "noshow").length;
   const income = dayRows.filter(r => r.status === "done").reduce((s, r) => s + (Number(r.price) || 0), 0);
-  $("#sum").textContent = ${t("count")}: ${active} • ${t("income")}: ${money(income)};
+  $("#sum").textContent = `${t("count")}: ${active} • ${t("income")}: ${money(income)}`;
 
   let rows = all.filter(r => !sf || r.status === sf);
   if (q) {
@@ -264,15 +264,15 @@ function render() {
   }
   $("#list").innerHTML = rows.map(r => `
     <div class="card" data-id="${r.id}">
-      <div class="time">${esc(r.time)}${q ? <small>${fd(r.date)}</small> : ""}</div>
+      <div class="time">${esc(r.time)}${q ? `<small>${fd(r.date)}</small>` : ""}</div>
       <div class="info">
         <span class="badge ${esc(r.status)}">${esc(stl(r.status))}</span>
         <b>${esc(r.name)}</b><br>
         ${esc(svcName(r.service))}${r.barber ? " • " + esc(r.barber) : ""}<br>
         <small>${esc(money(r.price))}</small>
       </div>
-      ${(r.status === "booked" || r.status === "arrived") ? <button class="green okb" data-ok="${r.id}">✓</button> : ""}
-    </div>).join("") || `<p>${t("noRecords")}</p>;
+      ${(r.status === "booked" || r.status === "arrived") ? `<button class="green okb" data-ok="${r.id}">✓</button>` : ""}
+    </div>`).join("") || `<p>${t("noRecords")}</p>`;
 }
 $("#q").oninput = render; $("#sf").onchange = render;
 $("#dayinput").onchange = render;
@@ -301,7 +301,7 @@ function openForm(r) {
   if (!r) {
     const n = new Date();
     $("#f_date").value = $("#dayinput").value || ymd(n);
-    $("#f_time").value = ${pad(n.getHours())}:${pad(n.getMinutes())};
+    $("#f_time").value = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
     $("#f_status").value = CODES[0];
   }
   $("#ftitle").textContent = r ? t("rec") : t("newRec");
@@ -340,7 +340,7 @@ $("#wa").onclick = () => {
   if (p.startsWith("00")) p = p.slice(2); else if (p.startsWith("0")) p = COUNTRY_CODE + p.slice(1);
   if (!p) return alert(t("noPhone"));
   const msg = t("wa")(cur.name, svcName(cur.service), fd(cur.date), cur.time, SHOP_NAME);
-  window.open(https://wa.me/${p}?text=${encodeURIComponent(msg)}, "_blank");
+  window.open(`https://wa.me/${p}?text=${encodeURIComponent(msg)}`, "_blank");
 };
 
 $("#prt").onclick = () => {
@@ -353,7 +353,7 @@ $("#prt").onclick = () => {
       <tr><td>${t("dt")}</td><td>${fd(r.date)} ${esc(r.time)}</td></tr>
       <tr><td>${t("custName").replace(" *", "")}</td><td>${esc(r.name)}</td></tr>
       <tr><td>${t("service")}</td><td>${esc(svcName(r.service))}</td></tr>
-      ${r.barber ? <tr><td>${t("barber")}</td><td>${esc(r.barber)}</td></tr> : ""}
+      ${r.barber ? `<tr><td>${t("barber")}</td><td>${esc(r.barber)}</td></tr>` : ""}
       <tr><td>${t("price")}</td><td><b>${esc(money(r.price))}</b></td></tr>
     </table>
     <p class="thx">${t("thanks")}</p>`;
