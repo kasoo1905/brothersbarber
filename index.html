@@ -80,6 +80,7 @@ body{background:#fff}
     </div>
     <div class="bar"><input id="q" data-ph="search"><select id="sf" style="width:140px"></select></div>
     <p class="sum" id="sum"></p>
+    <div class="sum" id="bsum" style="font-weight:500"></div>
     <div id="list"></div>
   </div>
 </div>
@@ -254,6 +255,12 @@ function render() {
   const active = dayRows.filter(r => r.status !== "cancel" && r.status !== "noshow").length;
   const income = dayRows.filter(r => r.status === "done").reduce((s, r) => s + (Number(r.price) || 0), 0);
   $("#sum").textContent = `${t("count")}: ${active} • ${t("income")}: ${money(income)}`;
+  $("#bsum").innerHTML = BARBERS.map(b => {
+    const rs = dayRows.filter(r => r.barber === b);
+    const n = rs.filter(r => r.status !== "cancel" && r.status !== "noshow").length;
+    const inc = rs.filter(r => r.status === "done").reduce((s, r) => s + (Number(r.price) || 0), 0);
+    return `<div>${esc(b)}: ${n} • ${money(inc)}</div>`;
+  }).join("");
 
   let rows = all.filter(r => !sf || r.status === sf);
   if (q) {
